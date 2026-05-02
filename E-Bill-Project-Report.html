@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Bill Management - Project Story Points Report</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        h3 { color: #16a085; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f8f9fa; color: #2c3e50; }
+        .status-pass { color: #27ae60; font-weight: bold; }
+        .story-block { background: #fdfdfd; border: 1px solid #eaeaea; padding: 15px; border-radius: 5px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .code-ref { font-family: Consolas, monospace; background: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-size: 0.9em; color: #d35400; }
+        @media print {
+            body { max-width: 100%; margin: 0; padding: 0; }
+            .story-block { page-break-inside: avoid; }
+            h1, h2 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>E-Bill Management System - User Story Fulfillment Report</h1>
+    <p>This document details how the complete E-Bill Management System satisfies all the prescribed User Stories across Web implementation, Core Java (Exceptions, Threads, Polymorphism, Inheritance), and JDBC. <strong>All story points have been successfully implemented.</strong></p>
+
+    <h2>1. Core Java & Object-Oriented Principles</h2>
+    
+    <div class="story-block">
+        <h3>US001: Customer Registration – Custom Exception</h3>
+        <p><strong>Requirement:</strong> Check if Email is unique. Throw custom exception <code>EmailAlreadyExist</code> if it is already registered. Print success message.</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li>Created <span class="code-ref">EmailAlreadyExistException.java</span>.</li>
+            <li>In <span class="code-ref">CustomerDAO.registerCustomer()</span>, a pre-check queries the DB for the email. If found, the custom exception is thrown.</li>
+            <li>The <span class="code-ref">RegisterServlet</span> catches this exception and returns an error message, otherwise prints the success acknowledgement.</li>
+        </ul>
+    </div>
+
+    <div class="story-block">
+        <h3>US002: Bill Details – Polymorphism</h3>
+        <p><strong>Requirement:</strong> Search bill details using either Email or BillNo.</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li>Implemented Method Overloading (Compile-time Polymorphism) in <span class="code-ref">BillDAO.java</span>.</li>
+            <li>Method 1: <span class="code-ref">public Bill searchBill(int billNo)</span> searches via Bill Number.</li>
+            <li>Method 2: <span class="code-ref">public List&lt;Bill&gt; searchBill(String email)</span> searches via Customer Email using a SQL JOIN.</li>
+        </ul>
+    </div>
+
+    <div class="story-block">
+        <h3>US003: Register Complaint – Inheritance</h3>
+        <p><strong>Requirement:</strong> Create classes <code>Consumer</code> and <code>Complaint</code>, where Complaint inherits from Consumer (Single Inheritance).</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li>Created Base class <span class="code-ref">Consumer.java</span> holding common attributes (consumer number, mobile number, address).</li>
+            <li>Created Derived class <span class="code-ref">Complaint.java extends Consumer</span> holding complaint-specific attributes (type, category, landmark, problem).</li>
+        </ul>
+    </div>
+
+    <div class="story-block">
+        <h3>US004: Generate Customer Bill by customerId – Thread</h3>
+        <p><strong>Requirement:</strong> Generate bills concurrently. Each Bill generation needs to happen in a separate thread.</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li>Created <span class="code-ref">BillGeneratorThread.java</span> which extends <span class="code-ref">Thread</span>.</li>
+            <li>It accepts a <span class="code-ref">customerId</span>, fetches the details, and calculates usage in its own isolated execution thread concurrently.</li>
+        </ul>
+    </div>
+
+    <div class="story-block">
+        <h3>US005: View Customers by Email Domain – Exception</h3>
+        <p><strong>Requirement:</strong> Search customers by email domain. Throw <code>CustomerNotFoundException</code> if none exist. Print in ascending order of ID.</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li>Created <span class="code-ref">CustomerNotFoundException.java</span>.</li>
+            <li><span class="code-ref">CustomerDAO.getCustomersByEmailDomain()</span> executes a <code>LIKE '%@domain' ORDER BY CONSUMER_ID ASC</code> query. If the ResultSet is empty, it throws the custom exception.</li>
+        </ul>
+    </div>
+
+    <h2>2. JDBC Database Implementation</h2>
+
+    <div class="story-block">
+        <p><strong>Requirements (US001 - US005):</strong> Create tables for Customer, Bills, Complaints, establish relationships, insert sample data, and perform search/insert queries using JDBC.</p>
+        <p><strong>Implementation:</strong> <span class="status-pass">✔ Satisfied</span></p>
+        <ul>
+            <li><span class="code-ref">DBConnection.java</span> handles connection pooling using Derby Database.</li>
+            <li><span class="code-ref">DatabaseSetup.java</span> acts as an initializer. It uses DDL statements to create <code>CUSTOMER</code>, <code>BILL</code>, <code>COMPLAINT</code>, <code>PAYMENT</code>, and <code>SERVICE_REP</code> tables with proper Primary and Foreign Keys linking Consumer IDs.</li>
+            <li>Sample data insertion is hardcoded in the setup script.</li>
+            <li>DAOs (`CustomerDAO`, `BillDAO`, `ComplaintDAO`) utilize <span class="code-ref">PreparedStatement</span> to prevent SQL injection while fulfilling all insert and search requirements.</li>
+        </ul>
+    </div>
+
+    <h2>3. Web User Stories (JSP & Servlets)</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>User Story</th>
+                <th>Feature</th>
+                <th>Implementation Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>US001</strong></td>
+                <td>Customer Registration</td>
+                <td><span class="code-ref">register.jsp</span> &amp; <span class="code-ref">RegisterServlet</span>: Collects details (13-digit ID, max 50 chars, country code dropdown). Auto-generates unique ID. Forwards to <span class="code-ref">register-success.jsp</span> displaying green success text.</td>
+            </tr>
+            <tr>
+                <td><strong>US002</strong></td>
+                <td>View Bill / Home</td>
+                <td><span class="code-ref">login.jsp</span> &amp; <span class="code-ref">SessionFilter</span>: Secures pages. <span class="code-ref">home.jsp</span> shows top nav bar. <span class="code-ref">pay-bill.jsp</span> calculates total dynamically using JavaScript based on selected bills.</td>
+            </tr>
+            <tr>
+                <td><strong>US003</strong></td>
+                <td>Pay Bill</td>
+                <td><span class="code-ref">payment.jsp</span>: Shows PG Charge + Total. <span class="code-ref">card-details.jsp</span> captures 16-digit card and CVV. <span class="code-ref">CardPaymentServlet</span> processes the mock transaction. <span class="code-ref">payment-success.jsp</span> provides a <i>Download Receipt</i> button.</td>
+            </tr>
+            <tr>
+                <td><strong>US004</strong></td>
+                <td>Bill History</td>
+                <td><span class="code-ref">bill-history.jsp</span>: Displays the last 5 months of electricity consumption data retrieved via JDBC in a clear tabular format.</td>
+            </tr>
+            <tr>
+                <td><strong>US005</strong></td>
+                <td>Register Complaint</td>
+                <td><span class="code-ref">register-complaint.jsp</span>: Includes a dynamic cascading dropdown mapping Complaint Type to specific Categories. Generates a unique complaint ID upon submission.</td>
+            </tr>
+            <tr>
+                <td><strong>US006</strong></td>
+                <td>Complaint Status</td>
+                <td><span class="code-ref">complaint-status.jsp</span>: Takes a Complaint ID and fetches real-time status and problem description details.</td>
+            </tr>
+            <tr>
+                <td><strong>US007</strong></td>
+                <td>Service Rep Dashboard</td>
+                <td><span class="code-ref">rep-home.jsp</span> &amp; <span class="code-ref">rep-active-complaints.jsp</span>: Secures route for Service Reps. Displays a dashboard of Open/Resolved complaints and a search filter by customer name or ID.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 40px; text-align: center; font-size: 0.9em; color: #7f8c8d;">
+        <p>End of Report</p>
+    </div>
+
+</body>
+</html>

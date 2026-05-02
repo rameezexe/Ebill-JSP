@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="E-Bill Management System - Manage electricity bills, customer registration, and complaints">
+    <title>E-Bill Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-animation">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+</div>
+
+<!-- Mobile Toggle -->
+<button class="mobile-toggle" id="mobileToggle" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">⚡</div>
+            <div>
+                <h1>E-Bill</h1>
+                <span>Management System</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Overview</div>
+            <div class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
+                <span class="nav-icon">📊</span> Dashboard
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Customer</div>
+            <div class="nav-item" data-section="register-customer" onclick="showSection('register-customer')">
+                <span class="nav-icon">👤</span> Register Customer
+            </div>
+            <div class="nav-item" data-section="search-customer" onclick="showSection('search-customer')">
+                <span class="nav-icon">🔍</span> Search by ID
+            </div>
+            <div class="nav-item" data-section="search-email" onclick="showSection('search-email')">
+                <span class="nav-icon">📧</span> Search by Email
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Billing</div>
+            <div class="nav-item" data-section="view-bills" onclick="showSection('view-bills')">
+                <span class="nav-icon">💳</span> View Bills
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Support</div>
+            <div class="nav-item" data-section="register-complaint" onclick="showSection('register-complaint')">
+                <span class="nav-icon">📝</span> Register Complaint
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- ===== DASHBOARD ===== -->
+        <div class="section active" id="section-dashboard">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p>Overview of your E-Bill Management System</p>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="statCustomers">-</div>
+                    <div class="stat-label">Total Customers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <div class="stat-value" id="statBills">-</div>
+                    <div class="stat-label">Total Bills</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="statUnpaid">-</div>
+                    <div class="stat-label">Unpaid Bills</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value" id="statComplaints">-</div>
+                    <div class="stat-label">Complaints</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <h3 style="margin-bottom:16px;font-size:18px;">Recent Customers</h3>
+                <div class="table-container" id="dashboardCustomersTable">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== REGISTER CUSTOMER (US001) ===== -->
+        <div class="section" id="section-register-customer">
+            <div class="page-header">
+                <h2>Register Customer</h2>
+                <p>Add a new customer to the system (US001)</p>
+            </div>
+            <div class="glass-card">
+                <form id="customerForm" onsubmit="registerCustomer(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="reg-consumerId">Consumer ID</label>
+                            <input type="text" id="reg-consumerId" placeholder="13-digit Consumer ID" maxlength="13" required>
+                            <span class="input-hint">Must be exactly 13 digits</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-billNumber">Bill Number</label>
+                            <input type="text" id="reg-billNumber" placeholder="5-digit Bill Number" maxlength="5" required>
+                            <span class="input-hint">Last 5 digits of consumer bill</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-title">Title</label>
+                            <select id="reg-title" required>
+                                <option value="">Select Title</option>
+                                <option value="Mr">Mr</option>
+                                <option value="Mrs">Mrs</option>
+                                <option value="Ms">Ms</option>
+                                <option value="Dr">Dr</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-customerName">Customer Name</label>
+                            <input type="text" id="reg-customerName" placeholder="Full Name" maxlength="50" required>
+                            <span class="input-hint">Maximum 50 characters</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">Email</label>
+                            <input type="email" id="reg-email" placeholder="email@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-mobile">Mobile Number</label>
+                            <input type="text" id="reg-mobile" placeholder="10-digit Mobile Number" maxlength="10" required>
+                            <span class="input-hint">10 digit mobile number</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-userId">User ID</label>
+                            <input type="text" id="reg-userId" placeholder="Unique User ID" minlength="5" maxlength="20" required>
+                            <span class="input-hint">Min 5, Max 20 characters</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Password</label>
+                            <input type="password" id="reg-password" placeholder="Password" maxlength="30" required>
+                            <span class="input-hint">Maximum 30 characters</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-confirmPassword">Confirm Password</label>
+                            <input type="password" id="reg-confirmPassword" placeholder="Confirm Password" maxlength="30" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary">Clear</button>
+                        <button type="submit" class="btn btn-primary">⚡ Register Customer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== SEARCH CUSTOMER BY ID (US004 - Thread) ===== -->
+        <div class="section" id="section-search-customer">
+            <div class="page-header">
+                <h2>Generate Customer Bill</h2>
+                <p>Generate bill details concurrently using threads (US004 — Threading)</p>
+            </div>
+            <div class="glass-card">
+                <div class="search-container">
+                    <div class="form-group">
+                        <label for="search-consumerId">Consumer ID</label>
+                        <input type="text" id="search-consumerId" placeholder="Enter 13-digit Consumer ID" maxlength="13">
+                    </div>
+                    <button class="btn btn-primary" onclick="searchCustomerById()">🔍 Search</button>
+                </div>
+            </div>
+            <div id="searchResult" style="margin-top:24px;"></div>
+        </div>
+
+        <!-- ===== SEARCH BY EMAIL DOMAIN (US005) ===== -->
+        <div class="section" id="section-search-email">
+            <div class="page-header">
+                <h2>Customers by Email Domain</h2>
+                <p>Find customers by their email domain (US005)</p>
+            </div>
+            <div class="glass-card">
+                <div class="search-container">
+                    <div class="form-group">
+                        <label for="search-emailDomain">Email Domain</label>
+                        <input type="text" id="search-emailDomain" placeholder="e.g., gmail, yahoo, hotmail">
+                    </div>
+                    <button class="btn btn-primary" onclick="searchByEmailDomain()">🔍 Search</button>
+                </div>
+                <div id="emailSearchResult"></div>
+            </div>
+        </div>
+
+        <!-- ===== VIEW BILLS (US002 - Polymorphism) ===== -->
+        <div class="section" id="section-view-bills">
+            <div class="page-header">
+                <h2>Bill Details</h2>
+                <p>Search bills using Email or Bill Number — Polymorphism (US002)</p>
+            </div>
+            <div class="glass-card">
+                <div class="search-container">
+                    <div class="form-group">
+                        <label for="bill-consumerId">Consumer ID</label>
+                        <input type="text" id="bill-consumerId" placeholder="Enter Consumer ID to view bills">
+                    </div>
+                    <button class="btn btn-primary" onclick="viewBills()">📄 View Bills</button>
+                    <button class="btn btn-secondary" onclick="viewAllBills()">View All</button>
+                </div>
+                <div style="border-top:1px solid var(--border-glass);margin-top:20px;padding-top:20px;">
+                    <h3 style="font-size:16px;margin-bottom:14px;color:var(--accent-cyan);">🔀 Polymorphic Search (Method Overloading)</h3>
+                    <div class="search-container">
+                        <div class="form-group">
+                            <label for="bill-searchType">Search By</label>
+                            <select id="bill-searchType">
+                                <option value="email">Email</option>
+                                <option value="billno">Bill Number</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex:2;">
+                            <label for="bill-searchValue">Search Value</label>
+                            <input type="text" id="bill-searchValue" placeholder="Enter email or bill number">
+                        </div>
+                        <button class="btn btn-primary" onclick="searchBillsPolymorphic()">🔍 Search</button>
+                    </div>
+                </div>
+                <div id="billsResult"></div>
+            </div>
+        </div>
+
+        <!-- ===== REGISTER COMPLAINT (US003 - Inheritance) ===== -->
+        <div class="section" id="section-register-complaint">
+            <div class="page-header">
+                <h2>Register Complaint</h2>
+                <p>Submit a new complaint — Complaint extends Consumer (US003 — Inheritance)</p>
+            </div>
+            <div class="glass-card">
+                <form id="complaintForm" onsubmit="registerComplaint(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="comp-type">Complaint Type</label>
+                            <select id="comp-type" required>
+                                <option value="">Select Type</option>
+                                <option value="Billing">Billing</option>
+                                <option value="Service">Service</option>
+                                <option value="Technical">Technical</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-category">Category</label>
+                            <select id="comp-category" required>
+                                <option value="">Select Category</option>
+                                <option value="Power Outage">Power Outage</option>
+                                <option value="Voltage Fluctuation">Voltage Fluctuation</option>
+                                <option value="Meter Issue">Meter Issue</option>
+                                <option value="Bill Dispute">Bill Dispute</option>
+                                <option value="New Connection">New Connection</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-customerName">Customer Name</label>
+                            <input type="text" id="comp-customerName" placeholder="Customer Name" maxlength="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-consumerNumber">Consumer Number</label>
+                            <input type="text" id="comp-consumerNumber" placeholder="Consumer Number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-mobile">Mobile Number</label>
+                            <input type="text" id="comp-mobile" placeholder="10-digit Mobile Number" maxlength="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-landmark">Landmark</label>
+                            <input type="text" id="comp-landmark" placeholder="Nearby Landmark">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="comp-address">Address</label>
+                            <input type="text" id="comp-address" placeholder="Full Address" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="comp-problem">Problem Description</label>
+                            <textarea id="comp-problem" placeholder="Describe the problem in detail..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary">Clear</button>
+                        <button type="submit" class="btn btn-primary">📝 Submit Complaint</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
