@@ -59,6 +59,13 @@
             <div class="detail-row"><span class="label">Problem</span><span class="value"><%= c.getProblem() %></span></div>
             <div class="detail-row"><span class="label">Address</span><span class="value"><%= c.getAddress() %></span></div>
             <div class="detail-row"><span class="label">Mobile</span><span class="value"><%= c.getMobileNumber() %></span></div>
+            <div class="detail-row" style="border-top:1px solid var(--border-glass);padding-top:12px;margin-top:12px;">
+                <span class="label">Status</span>
+                <span class="value">
+                    <span class="badge badge-<%= c.getStatus() != null ? c.getStatus().toLowerCase() : "open" %>"><%= c.getStatus() %></span>
+                </span>
+            </div>
+            <div class="detail-row"><span class="label">Assigned Team</span><span class="value"><%= c.getAssignedTeam() != null ? c.getAssignedTeam() : "Unassigned" %></span></div>
         </div>
     </div>
     <% } %>

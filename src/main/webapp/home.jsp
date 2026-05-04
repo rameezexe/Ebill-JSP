@@ -36,7 +36,7 @@
 
     <div class="stats-grid">
         <div class="stat-card blue">
-            <div class="stat-value"><%= customer.getConsumerId() %></div>
+            <div class="stat-value" style="font-size:22px !important;"><%= customer.getConsumerId() %></div>
             <div class="stat-label">Consumer ID</div>
         </div>
         <div class="stat-card green">
@@ -44,7 +44,7 @@
             <div class="stat-label">Bill Number</div>
         </div>
         <div class="stat-card amber">
-            <div class="stat-value"><%= customer.getEmail() %></div>
+            <div class="stat-value" style="font-size:16px !important;"><%= customer.getEmail() %></div>
             <div class="stat-label">Email</div>
         </div>
     </div>

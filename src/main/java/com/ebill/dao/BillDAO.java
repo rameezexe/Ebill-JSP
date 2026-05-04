@@ -168,16 +168,15 @@ public class BillDAO {
     }
 
     /**
-     * Gets bill history for last N months for a consumer.
+     * Gets bill history for last N bills for a consumer.
+     * Modified to use a limit instead of a date filter so that older mock data 
+     * is not filtered out when viewed in a future year.
      */
-    public java.util.List<Bill> getBillHistory(long consumerId, int months) throws SQLException {
-        String sql = "SELECT * FROM BILL WHERE CONSUMER_ID = ? AND BILL_DATE >= ? ORDER BY BILL_DATE DESC";
+    public java.util.List<Bill> getBillHistory(long consumerId, int limit) throws SQLException {
+        String sql = "SELECT * FROM BILL WHERE CONSUMER_ID = ? ORDER BY BILL_DATE DESC FETCH FIRST " + limit + " ROWS ONLY";
         Connection conn = DBConnection.getConnection();
         PreparedStatement p = conn.prepareStatement(sql);
         p.setLong(1, consumerId);
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        cal.add(java.util.Calendar.MONTH, -months);
-        p.setDate(2, new java.sql.Date(cal.getTimeInMillis()));
         ResultSet rs = p.executeQuery();
         java.util.List<Bill> bills = new java.util.ArrayList<>();
         while (rs.next()) bills.add(extractBillFromResultSet(rs));

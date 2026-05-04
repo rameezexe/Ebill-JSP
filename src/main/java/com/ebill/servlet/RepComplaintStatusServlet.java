@@ -28,4 +28,24 @@ public class RepComplaintStatusServlet extends HttpServlet {
         }
         req.getRequestDispatcher("/rep-complaint-status.jsp").forward(req, res);
     }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        try {
+            int complaintId = Integer.parseInt(req.getParameter("complaintId"));
+            String status = req.getParameter("status");
+            String team = req.getParameter("assignedTeam");
+
+            ComplaintDAO dao = new ComplaintDAO();
+            dao.updateComplaintStatus(complaintId, status, team);
+
+            // Reload the updated complaint
+            Complaint c = dao.getComplaintById(complaintId);
+            req.setAttribute("complaint", c);
+            req.setAttribute("success", "Complaint #" + complaintId + " updated successfully!");
+        } catch (Exception e) {
+            req.setAttribute("error", "Update failed: " + e.getMessage());
+        }
+        req.getRequestDispatcher("/rep-complaint-status.jsp").forward(req, res);
+    }
 }

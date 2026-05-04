@@ -76,11 +76,15 @@ public class ComplaintDAO {
     }
 
     public List<Complaint> searchComplaints(String keyword) throws SQLException {
-        String sql = "SELECT * FROM COMPLAINT WHERE LOWER(CUSTOMER_NAME) LIKE ? OR CAST(COMPLAINT_ID AS VARCHAR(20)) = ? ORDER BY COMPLAINT_ID DESC";
+        String sql = "SELECT * FROM COMPLAINT WHERE LOWER(CUSTOMER_NAME) LIKE ? " +
+                     "OR TRIM(CHAR(COMPLAINT_ID)) = ? " +
+                     "OR TRIM(CHAR(CONSUMER_NUMBER)) = ? " +
+                     "ORDER BY COMPLAINT_ID DESC";
         Connection conn = DBConnection.getConnection();
         PreparedStatement p = conn.prepareStatement(sql);
         p.setString(1, "%" + keyword.toLowerCase() + "%");
-        p.setString(2, keyword);
+        p.setString(2, keyword.trim());
+        p.setString(3, keyword.trim());
         ResultSet rs = p.executeQuery();
         List<Complaint> list = new ArrayList<>();
         while (rs.next()) list.add(extract(rs));
@@ -122,6 +126,9 @@ public class ComplaintDAO {
         c.setConsumerNumber(rs.getLong("CONSUMER_NUMBER"));
         c.setAddress(rs.getString("ADDRESS"));
         c.setMobileNumber(rs.getString("MOBILE_NUMBER"));
+        c.setStatus(rs.getString("STATUS"));
+        c.setAssignedTeam(rs.getString("ASSIGNED_TEAM"));
+        c.setCreatedDate(rs.getTimestamp("CREATED_DATE"));
         return c;
     }
 }

@@ -81,7 +81,8 @@ public class ComplaintServlet extends HttpServlet {
 
             Complaint complaint = new Complaint(complaintType, category, landmark, customerName,
                                                  problem, consumerNumber, address, mobileNumber);
-            boolean success = complaintDAO.insertComplaint(complaint);
+            int complaintId = complaintDAO.insertComplaint(complaint);
+            boolean success = complaintId > 0;
 
             if (success) {
                 response.setStatus(HttpServletResponse.SC_CREATED);

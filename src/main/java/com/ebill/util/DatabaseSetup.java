@@ -16,8 +16,10 @@ public class DatabaseSetup {
             createComplaintTable(conn);
             createPaymentTable(conn);
             createServiceRepTable(conn);
+            migrateComplaintTable(conn);
             insertSampleCustomers(conn);
             insertSampleBills(conn);
+            insertAdditionalUnpaidBills(conn);
             insertSampleReps(conn);
             System.out.println("Database setup completed successfully.");
         } catch (SQLException e) {
@@ -171,13 +173,47 @@ public class DatabaseSetup {
         insertBill(p, 1234567890004L, 90004, "2025-01-05", "2025-02-05", 150, 750.00, 787.50, "PAID");
         insertBill(p, 1234567890004L, 90004, "2025-02-05", "2025-03-05", 170, 850.00, 892.50, "UNPAID");
         p.close();
-        System.out.println("10 sample bills inserted.");
+        System.out.println("Sample bills inserted.");
     }
 
     private static void insertBill(PreparedStatement p, long cid, int bn, String bd, String dd, int u, double da, double pa, String s) throws SQLException {
         p.setLong(1, cid); p.setInt(2, bn); p.setDate(3, Date.valueOf(bd)); p.setDate(4, Date.valueOf(dd));
         p.setInt(5, u); p.setDouble(6, da); p.setDouble(7, pa); p.setString(8, s);
         p.executeUpdate();
+    }
+
+    /**
+     * Inserts additional unpaid bills for all customers.
+     * Safe to run on existing databases — checks if extra bills already exist.
+     */
+    private static void insertAdditionalUnpaidBills(Connection conn) throws SQLException {
+        Statement check = conn.createStatement();
+        ResultSet rs = check.executeQuery("SELECT COUNT(*) FROM BILL WHERE STATUS = 'UNPAID'");
+        rs.next();
+        int unpaidCount = rs.getInt(1);
+        rs.close(); check.close();
+        // Only add if we have fewer than 8 unpaid bills (i.e. extras haven't been added yet)
+        if (unpaidCount >= 8) return;
+
+        String sql = "INSERT INTO BILL (CONSUMER_ID, BILL_NUMBER, BILL_DATE, DUE_DATE, UNITS_CONSUMED, DUE_AMOUNT, PAYABLE_AMOUNT, STATUS) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        PreparedStatement p = conn.prepareStatement(sql);
+        // Additional unpaid bills for Customer 1 (Rameez)
+        insertBill(p, 1234567890001L, 90001, "2025-04-15", "2025-05-15", 320, 1600.00, 1680.00, "UNPAID");
+        insertBill(p, 1234567890001L, 90001, "2025-05-15", "2025-06-15", 290, 1450.00, 1522.50, "UNPAID");
+        // Additional unpaid bills for Customer 2 (Priya)
+        insertBill(p, 1234567890002L, 90002, "2025-04-20", "2025-05-20", 240, 1200.00, 1260.00, "UNPAID");
+        // Additional unpaid bills for Customer 3 (Arjun)
+        insertBill(p, 1234567890003L, 90003, "2025-03-10", "2025-04-10", 370, 1850.00, 1942.50, "UNPAID");
+        insertBill(p, 1234567890003L, 90003, "2025-04-10", "2025-05-10", 420, 2100.00, 2205.00, "UNPAID");
+        // Additional unpaid bills for Customer 4 (Sneha)
+        insertBill(p, 1234567890004L, 90004, "2025-03-05", "2025-04-05", 190, 950.00, 997.50, "UNPAID");
+        insertBill(p, 1234567890004L, 90004, "2025-04-05", "2025-05-05", 210, 1050.00, 1102.50, "UNPAID");
+        // Additional unpaid bills for Customer 5 (Vikram)
+        insertBill(p, 1234567890005L, 90005, "2025-01-25", "2025-02-25", 300, 1500.00, 1575.00, "UNPAID");
+        insertBill(p, 1234567890005L, 90005, "2025-02-25", "2025-03-25", 280, 1400.00, 1470.00, "UNPAID");
+        insertBill(p, 1234567890005L, 90005, "2025-03-25", "2025-04-25", 330, 1650.00, 1732.50, "UNPAID");
+        p.close();
+        System.out.println("10 additional unpaid bills inserted.");
     }
 
     private static void insertSampleReps(Connection conn) throws SQLException {
@@ -200,6 +236,39 @@ public class DatabaseSetup {
     private static boolean tableExists(Connection conn, String tableName) throws SQLException {
         DatabaseMetaData meta = conn.getMetaData();
         ResultSet rs = meta.getTables(null, null, tableName.toUpperCase(), new String[]{"TABLE"});
+        boolean exists = rs.next();
+        rs.close();
+        return exists;
+    }
+
+    /**
+     * Adds missing columns to the COMPLAINT table for databases created
+     * before STATUS, ASSIGNED_TEAM, and CREATED_DATE were part of the schema.
+     */
+    private static void migrateComplaintTable(Connection conn) throws SQLException {
+        if (!columnExists(conn, "COMPLAINT", "STATUS")) {
+            Statement stmt = conn.createStatement();
+            stmt.executeUpdate("ALTER TABLE COMPLAINT ADD COLUMN STATUS VARCHAR(20) DEFAULT 'OPEN'");
+            stmt.close();
+            System.out.println("Added STATUS column to COMPLAINT table.");
+        }
+        if (!columnExists(conn, "COMPLAINT", "ASSIGNED_TEAM")) {
+            Statement stmt = conn.createStatement();
+            stmt.executeUpdate("ALTER TABLE COMPLAINT ADD COLUMN ASSIGNED_TEAM VARCHAR(50) DEFAULT 'Unassigned'");
+            stmt.close();
+            System.out.println("Added ASSIGNED_TEAM column to COMPLAINT table.");
+        }
+        if (!columnExists(conn, "COMPLAINT", "CREATED_DATE")) {
+            Statement stmt = conn.createStatement();
+            stmt.executeUpdate("ALTER TABLE COMPLAINT ADD COLUMN CREATED_DATE TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
+            stmt.close();
+            System.out.println("Added CREATED_DATE column to COMPLAINT table.");
+        }
+    }
+
+    private static boolean columnExists(Connection conn, String tableName, String columnName) throws SQLException {
+        DatabaseMetaData meta = conn.getMetaData();
+        ResultSet rs = meta.getColumns(null, null, tableName.toUpperCase(), columnName.toUpperCase());
         boolean exists = rs.next();
         rs.close();
         return exists;

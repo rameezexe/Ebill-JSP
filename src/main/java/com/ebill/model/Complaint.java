@@ -13,6 +13,9 @@ public class Complaint extends Consumer {
     private String category;
     private String landmark;
     private String problem;
+    private String status;
+    private String assignedTeam;
+    private java.sql.Timestamp createdDate;
 
     public Complaint() {
         super();
@@ -46,6 +49,15 @@ public class Complaint extends Consumer {
 
     public String getProblem() { return problem; }
     public void setProblem(String problem) { this.problem = problem; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getAssignedTeam() { return assignedTeam; }
+    public void setAssignedTeam(String assignedTeam) { this.assignedTeam = assignedTeam; }
+
+    public java.sql.Timestamp getCreatedDate() { return createdDate; }
+    public void setCreatedDate(java.sql.Timestamp createdDate) { this.createdDate = createdDate; }
 
     @Override
     public String toString() {

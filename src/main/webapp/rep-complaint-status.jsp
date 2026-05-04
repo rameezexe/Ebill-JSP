@@ -43,6 +43,10 @@
         <div class="alert alert-error" style="margin-top:20px;"><%= request.getAttribute("error") %></div>
     <% } %>
 
+    <% if (request.getAttribute("success") != null) { %>
+        <div class="alert alert-success" style="margin-top:20px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10b981;border-radius:var(--radius);padding:14px 20px;"><%= request.getAttribute("success") %></div>
+    <% } %>
+
     <% com.ebill.model.Complaint c = (com.ebill.model.Complaint) request.getAttribute("complaint"); %>
     <% if (c != null) { %>
     <div class="glass-card" style="margin-top:24px;">
@@ -56,9 +60,49 @@
             <div class="detail-row"><span class="label">Problem</span><span class="value"><%= c.getProblem() %></span></div>
             <div class="detail-row"><span class="label">Address</span><span class="value"><%= c.getAddress() %></span></div>
             <div class="detail-row"><span class="label">Mobile</span><span class="value"><%= c.getMobileNumber() %></span></div>
+            <div class="detail-row" style="border-top:1px solid var(--border-glass);padding-top:12px;margin-top:12px;">
+                <span class="label">Status</span>
+                <span class="value">
+                    <span class="badge badge-<%= c.getStatus() != null ? c.getStatus().toLowerCase() : "open" %>"><%= c.getStatus() %></span>
+                </span>
+            </div>
+            <div class="detail-row"><span class="label">Assigned Team</span><span class="value"><%= c.getAssignedTeam() != null ? c.getAssignedTeam() : "Unassigned" %></span></div>
         </div>
+    </div>
+
+    <div class="glass-card" style="margin-top:24px;">
+        <h3 style="margin-bottom:20px;font-size:18px;">✏️ Update Complaint</h3>
+        <form action="rep-complaint-status" method="post">
+            <input type="hidden" name="complaintId" value="<%= c.getComplaintId() %>">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Update Status</label>
+                    <select name="status" required>
+                        <option value="OPEN" <%= "OPEN".equals(c.getStatus()) ? "selected" : "" %>>OPEN</option>
+                        <option value="ASSIGNED" <%= "ASSIGNED".equals(c.getStatus()) ? "selected" : "" %>>ASSIGNED</option>
+                        <option value="IN_PROGRESS" <%= "IN_PROGRESS".equals(c.getStatus()) ? "selected" : "" %>>IN PROGRESS</option>
+                        <option value="RESOLVED" <%= "RESOLVED".equals(c.getStatus()) ? "selected" : "" %>>RESOLVED</option>
+                        <option value="CLOSED" <%= "CLOSED".equals(c.getStatus()) ? "selected" : "" %>>CLOSED</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Team</label>
+                    <select name="assignedTeam" required>
+                        <option value="Unassigned" <%= "Unassigned".equals(c.getAssignedTeam()) ? "selected" : "" %>>Unassigned</option>
+                        <option value="Billing Team" <%= "Billing Team".equals(c.getAssignedTeam()) ? "selected" : "" %>>Billing Team</option>
+                        <option value="Technical Team" <%= "Technical Team".equals(c.getAssignedTeam()) ? "selected" : "" %>>Technical Team</option>
+                        <option value="Field Team" <%= "Field Team".equals(c.getAssignedTeam()) ? "selected" : "" %>>Field Team</option>
+                        <option value="Maintenance Team" <%= "Maintenance Team".equals(c.getAssignedTeam()) ? "selected" : "" %>>Maintenance Team</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top:20px;">
+                <button type="submit" class="btn btn-success">✅ Update Complaint</button>
+            </div>
+        </form>
     </div>
     <% } %>
 </div>
 </body>
 </html>
+

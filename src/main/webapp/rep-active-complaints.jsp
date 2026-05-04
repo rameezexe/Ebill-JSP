@@ -47,7 +47,7 @@
         <div class="table-container">
             <table>
                 <thead>
-                    <tr><th>ID</th><th>Type</th><th>Category</th><th>Customer</th><th>Consumer No</th><th>Mobile</th><th>Landmark</th><th>Problem</th></tr>
+                    <tr><th>ID</th><th>Type</th><th>Category</th><th>Customer</th><th>Consumer No</th><th>Mobile</th><th>Problem</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                 <% for (Complaint c : complaints) { %>
@@ -58,8 +58,8 @@
                         <td><%= c.getCustomerName() %></td>
                         <td><%= c.getConsumerNumber() %></td>
                         <td><%= c.getMobileNumber() %></td>
-                        <td><%= c.getLandmark() != null ? c.getLandmark() : "-" %></td>
                         <td><%= c.getProblem().length() > 50 ? c.getProblem().substring(0, 50) + "..." : c.getProblem() %></td>
+                        <td><span class="badge badge-<%= c.getStatus() != null ? c.getStatus().toLowerCase() : "open" %>"><%= c.getStatus() != null ? c.getStatus() : "OPEN" %></span></td>
                     </tr>
                 <% } %>
                 </tbody>

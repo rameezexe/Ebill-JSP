@@ -164,7 +164,7 @@ tbody tr:hover { background: rgba(255,255,255,0.03); }
     background: var(--bg-glass); border: 1px solid var(--border-glass);
     border-radius: var(--radius); padding: 24px; text-align: center;
 }
-.stat-card .stat-value { font-size: 36px; font-weight: 700; margin: 8px 0 4px; }
+.stat-card .stat-value { font-size: 32px !important; font-weight: 700; margin: 8px 0 4px; overflow: hidden; text-overflow: ellipsis; word-break: break-all; }
 .stat-card .stat-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
 .stat-card.blue .stat-value { color: var(--accent-blue); }
 .stat-card.green .stat-value { color: var(--accent-green); }
